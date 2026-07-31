@@ -1,15 +1,40 @@
 services:
+  # 0. MySQL database(dual database: ML training + 2-day rolling window)
+  mysql-db:
+    image: mysql:8.0
+    container_name: dublin-bikes-mysql
+    restart: always
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MY_ROOT_PASSWORD}
+      - TZ=Europe/Dublin
+    volumes:
+      - mysql_data:/var/lib/mysql
+    deploy:
+      resources:
+        limits:
+          memory: 300M
+          cpus: '0.3'
+    healthcheck:
+      test: ["CMD","mysqladmin","ping","-h","localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
   # 1. Dynamic bikes data scraping
   scraper-bikes:
     build: .
     container_name: bikes-bot
     command: python data_scripts/automation/2_scraper_bikes.py
     restart: always # Ensure the scraper automatically recovers from crashes
+    depends_on:
+      mysql-db:
+        condition: service_healthy
     deploy:
       resources:
         limits:
           memory: 200M  # Prevent resource exhaustion on the EC2 instance
-          cpus: '0.10'
+          cpus: '0.1'
     volumes:
       - ./dbinfo.py:/app/dbinfo.py  # Inject database credentials securely from the host
     environment:
@@ -21,11 +46,14 @@ services:
     container_name: weather-bot
     command: python data_scripts/automation/3_scraper_weather.py
     restart: always
+    depends_on:
+      mysql-db:
+        condition: service_healthy
     deploy:
       resources:
         limits:
           memory: 200M
-          cpus: '0.10'
+          cpus: '0.1'
     volumes:
       - ./dbinfo.py:/app/dbinfo.py
     environment:
@@ -36,13 +64,16 @@ services:
     build: .
     container_name: dublin-bikes-api
     restart: always
+    depends_on:
+      mysql-db:
+        condition: service_healthy
     expose:
       - "5000"
     deploy:
       resources:
         limits:
           memory: 700M  # Higher memory limit to handle concurrent API requests
-          cpus: '0.80'
+          cpus: '0.5'
     volumes:
       - ./dbinfo.py:/app/dbinfo.py
     env_file:
@@ -65,5 +96,9 @@ services:
       resources:
         limits:
           memory: 100M
+          cpus: '0.1'
     depends_on:
       - flask-backend
+
+volumes:
+  mysql_data:
