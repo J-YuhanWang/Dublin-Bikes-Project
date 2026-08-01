@@ -88,7 +88,7 @@ services:
     container_name: dublin-bikes-front
     restart: always
     labels:
-      - "traefik.enable:true"
+      - "traefik.enable=true"
       - "traefik.docker.network=traefik-proxy"
       - "traefik.http.routers.dublinbikes.rule=Host(`bikes.yuhanwang.dev`)"
       - "traefik.http.routers.dublinbikes.entrypoints=websecure"
