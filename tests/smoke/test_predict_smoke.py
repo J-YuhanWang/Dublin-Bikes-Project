@@ -6,7 +6,7 @@
 #
 # Usage:
 #   python tests/smoke/test_predict.py
-#   python tests/smoke/test_predict.py --url https://bikes.thegaff.io
+#   python tests/smoke/test_predict.py --url https://bikes.yuhanwang.dev
 #
 # Exits 0 on success, 1 on failure (so CI/CD can gate deployments).
 

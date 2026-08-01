@@ -2,7 +2,7 @@
 
 A full-stack web application for Dublin Bikes users, providing real-time station availability, intelligent route planning, and machine learning-powered bike availability predictions.
 
-**🌐 Live Demo:** [https://bikes.thegaff.io](https://bikes.thegaff.io)
+**🌐 Live Demo:** [https://bikes.yuhanwang.dev](https://bikes.yuhanwang.dev)
 
 ---
 
@@ -34,7 +34,7 @@ A full-stack web application for Dublin Bikes users, providing real-time station
 
 ```
 End User
-    ↓ HTTPS (bikes.thegaff.io)
+    ↓ HTTPS (bikes.yuhanwang.dev)
 Cloudflare (DNS + CDN, Full Strict Mode)
     ↓
 AWS EC2 — Docker Compose Internal Network
@@ -106,10 +106,10 @@ CITY_LAT    = 53.3498
 CITY_LNG    = -6.2603
 
 # Google Routes API key
-GOOGLE_ROUTES_API_KEY=your_google_routes_api_key
+GOOGLE_ROUTES_API_KEY="your_google_routes_api_key"
 
 # Google Maps key
-VITE_GOOGLE_MAPS_KEY=your_google_maps_api_key
+VITE_GOOGLE_MAPS_KEY="your_google_maps_api_key"
 ```
 
 
@@ -162,7 +162,7 @@ pip install pytest pytest-cov
 pytest tests/ -v --cov=flask_app --cov-report=term-missing
 
 # Run post-deployment smoke test against live server
-python tests/smoke/test_predict.py --url https://bikes.thegaff.io
+python tests/smoke/test_predict.py --url https://bikes.yuhanwang.dev
 ```
 
 **Coverage summary:**
@@ -244,7 +244,7 @@ Using `expose` (not `ports`) restricts Flask to the Docker internal network. Por
 
 Unit tests mock all external dependencies (DB, APIs, ML model) — fast, deterministic, environment-independent.
 
-Smoke tests hit the live endpoints on [bikes.thegaff.io](https://bikes.thegaff.io) after each deployment — verifies real connectivity without mocking anything.
+Smoke tests hit the live endpoints on [bikes.yuhanwang.dev](https://bikes.yuhanwang.dev) after each deployment — verifies real connectivity without mocking anything.
 
 Route planning sits at 84% coverage because network fault simulation (timeouts, malformed responses) requires complex mock setups; identified as future work.
 

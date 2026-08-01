@@ -90,7 +90,7 @@ services:
     labels:
       - "traefik.enable:true"
       - "traefik.docker.network=traefik-proxy"
-      - "traefik.http.routers.dublinbikes.rule=Host(`bikes.thegaff.io`)"
+      - "traefik.http.routers.dublinbikes.rule=Host(`bikes.yuhanwang.dev`)"
       - "traefik.http.routers.dublinbikes.entrypoints=websecure"
       - "traefik.http.routers.dublinbikes.tls.certresolver=myresolver"
       - "traefik.http.services.dublinbikes.loadbalancer.server.port=80"
