@@ -87,11 +87,17 @@ services:
     build: ./frontend
     container_name: dublin-bikes-front
     restart: always
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - /etc/letsencrypt:/etc/letsencrypt:ro
+    labels:
+      - "traefik.enable:true"
+      - "traefik.docker.network=traefik-proxy"
+      - "traefik.http.routers.dublinbikes.rule=Host(`bikes.thegaff.io`)"
+      - "traefik.http.routers.dublinbikes.entrypoints=websecure"
+      - "traefik.http.routers.dublinbikes.tls.certresolver=myresolver"
+      - "traefik.http.services.dublinbikes.loadbalancer.server.port=80"
+    networks:
+      - default
+      - traefik-proxy
+
     deploy:
       resources:
         limits:
@@ -102,3 +108,8 @@ services:
 
 volumes:
   mysql_data:
+
+networks:
+  default:
+  traefik-proxy:
+    external: true
