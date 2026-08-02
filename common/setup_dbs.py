@@ -12,7 +12,7 @@ import dbinfo
 
 def create_databases():
     # 1. connect to MySQL root
-    engine = create_engine(dbinfo.URI_ROOT,echo=True)
+    engine = create_engine(dbinfo.URI_ROOT_INIT,echo=False)
 
     # 2.establish connection and execute create command
     with engine.connect() as conn:
@@ -29,6 +29,21 @@ def create_databases():
         conn.execute(text("SET GLOBAL event_scheduler = ON;"))
         print(f"Switching to database: {dbinfo.DB_NAME_ML}")
         conn.execute(text(f"USE {dbinfo.DB_NAME_ML}"))
+
+        print(f"Creating application user: {dbinfo.DB_USER}")
+        conn.execute(text(f"""
+                    CREATE USER IF NOT EXISTS '{dbinfo.DB_USER}'@'%' 
+                    IDENTIFIED BY '{dbinfo.DB_PASS}'
+                """))
+        conn.execute(text(f"""
+                    GRANT ALL PRIVILEGES ON {dbinfo.DB_NAME_ML}.* 
+                    TO '{dbinfo.DB_USER}'@'%'
+                """))
+        conn.execute(text(f"""
+                    GRANT ALL PRIVILEGES ON {dbinfo.DB_NAME_2DAY}.* 
+                    TO '{dbinfo.DB_USER}'@'%'
+                """))
+        conn.execute(text("FLUSH PRIVILEGES;"))
 
         # Deploy a 7-day cleanup task
         print("Deploying 7-day data retention event...")
